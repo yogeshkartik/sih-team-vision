@@ -518,6 +518,7 @@ def sync_demo_service_options(db: Session) -> None:
 
 def sync_citizen_display_data(db: Session, user: User) -> None:
     if user.profile is not None:
+        user.profile.full_name = "Rahul Kumar"
         user.profile.father_name = "Arun Kumar"
         user.profile.mother_name = "Sunita Kumar"
         user.profile.email = "rahul.kumar@example.com"
