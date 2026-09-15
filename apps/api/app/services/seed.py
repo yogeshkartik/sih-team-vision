@@ -45,6 +45,11 @@ INDIAN_VEHICLE_CLASS_OPTIONS = [
 SEED_GENERIC_DOCUMENT_FILENAME = "demo-government-document.pdf"
 SEEDED_MARKSHEET_NAME = "Class 12 Marksheet"
 SEED_FILES_DIR = Path(__file__).resolve().parents[2] / "seed" / "files"
+SEEDED_FARMER_DOCUMENTS = (
+    (DocumentType.IDENTITY_DOCUMENT, "Demo farmer identity document"),
+    (DocumentType.OTHER, "Demo crop land record"),
+    (DocumentType.OTHER, "Demo PACS membership document"),
+)
 
 
 def seed_demo_citizen(db: Session) -> None:
@@ -53,6 +58,7 @@ def seed_demo_citizen(db: Session) -> None:
     if existing_user is not None:
         sync_citizen_display_data(db, existing_user)
         seed_demo_marksheet(db, existing_user)
+        seed_demo_farmer_documents(db, existing_user)
         db.commit()
         return
 
@@ -96,6 +102,7 @@ def seed_demo_citizen(db: Session) -> None:
     db.add(profile)
     db.flush()
     marksheet = seed_demo_marksheet(db, user)
+    seed_demo_farmer_documents(db, user)
     user.education_records.append(
         Education(
             level=EducationLevel.TWELFTH,
@@ -155,6 +162,34 @@ def seed_demo_marksheet(db: Session, user: User) -> Document:
     document.is_imported = True
     db.flush()
     return document
+
+
+def seed_demo_farmer_documents(db: Session, user: User) -> None:
+    """Add a small, synthetic farmer/cooperative document set for the demo profile."""
+    source_path = SEED_FILES_DIR / SEED_GENERIC_DOCUMENT_FILENAME
+    if not source_path.is_file():
+        raise RuntimeError(f"Missing demo seed asset: {source_path}")
+    upload_dir = Path(settings.upload_dir)
+    upload_dir.mkdir(parents=True, exist_ok=True)
+    for document_type, name in SEEDED_FARMER_DOCUMENTS:
+        document = db.scalar(select(Document).where(Document.user_id == user.id, Document.name == name))
+        if document is None:
+            stored_filename = f"{uuid4()}{source_path.suffix}"
+            document = Document(user_id=user.id, name=name)
+            db.add(document)
+        else:
+            stored_filename = document.stored_filename or f"{uuid4()}{source_path.suffix}"
+        copyfile(source_path, upload_dir / stored_filename)
+        document.display_name = name
+        document.document_type = document_type
+        document.source = DocumentSource.PROFILE_UPLOAD
+        document.original_filename = SEED_GENERIC_DOCUMENT_FILENAME
+        document.stored_filename = stored_filename
+        document.storage_key = stored_filename
+        document.mime_type = "application/pdf"
+        document.size_bytes = source_path.stat().st_size
+        document.is_imported = True
+    db.flush()
 
 
 def seed_demo_services(db: Session) -> None:
