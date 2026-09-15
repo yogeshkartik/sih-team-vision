@@ -55,7 +55,7 @@ def test_mock_provider_exposes_distinct_logical_metadata() -> None:
 
     doc_marksheet = provider.get_document("mock-class-12")
     doc_income = provider.get_document("mock-income")
-    assert doc_marksheet.name == "Class 12 Marksheet"
+    assert doc_marksheet.name == "Land Record / Record of Rights"
     assert doc_income.name == "Income Certificate"
     assert doc_marksheet.id != doc_income.id
 

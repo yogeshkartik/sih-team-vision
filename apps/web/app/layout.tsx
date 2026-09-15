@@ -4,8 +4,8 @@ import { CitizenPreferencesProvider } from "@/components/providers/citizen-prefe
 import { CitizenAuthProvider } from "@/components/providers/citizen-auth";
 
 export const metadata: Metadata = {
-  title: "Unified Government Services",
-  description: "A unified portal for reusable citizen service applications.",
+  title: "Sahakar AI",
+  description: "Cooperative & Farmer Assistance",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

@@ -9,12 +9,12 @@ class MockDigiLockerProvider(DocumentProvider):
     """Local-only synthetic credential provider for the hackathon prototype."""
 
     _documents = (
-        ProviderDocument("mock-class-10", "Class 10 Marksheet", "10TH_MARKSHEET", "Education Board"),
-        ProviderDocument("mock-class-12", "Class 12 Marksheet", "12TH_MARKSHEET", "Education Board"),
+        ProviderDocument("mock-class-10", "Farmer Identity Document", "10TH_MARKSHEET", "Agriculture Department"),
+        ProviderDocument("mock-class-12", "Land Record / Record of Rights", "12TH_MARKSHEET", "Revenue Department"),
         ProviderDocument("mock-income", "Income Certificate", "INCOME_CERTIFICATE", "Revenue Department"),
-        ProviderDocument("mock-caste", "Caste Certificate", "CASTE_CERTIFICATE", "Social Welfare Department"),
-        ProviderDocument("mock-driving-licence", "Driving Licence", "DRIVING_LICENCE", "Transport Department"),
-        ProviderDocument("mock-degree", "Degree Certificate", "DEGREE_CERTIFICATE", "University"),
+        ProviderDocument("mock-caste", "Crop / Cultivation Record", "CASTE_CERTIFICATE", "Agriculture Department"),
+        ProviderDocument("mock-driving-licence", "Bank / KCC Supporting Document", "DRIVING_LICENCE", "Financial / Agriculture Services"),
+        ProviderDocument("mock-degree", "Cooperative / PACS Membership Document", "DEGREE_CERTIFICATE", "Cooperative Department"),
     )
 
     def get_documents(self, user_id: str) -> list[ProviderDocument]:

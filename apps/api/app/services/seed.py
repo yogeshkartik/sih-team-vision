@@ -45,6 +45,11 @@ INDIAN_VEHICLE_CLASS_OPTIONS = [
 SEED_GENERIC_DOCUMENT_FILENAME = "demo-government-document.pdf"
 SEEDED_MARKSHEET_NAME = "Class 12 Marksheet"
 SEED_FILES_DIR = Path(__file__).resolve().parents[2] / "seed" / "files"
+SEEDED_FARMER_DOCUMENTS = (
+    (DocumentType.IDENTITY_DOCUMENT, "Demo farmer identity document"),
+    (DocumentType.OTHER, "Demo crop land record"),
+    (DocumentType.OTHER, "Demo PACS membership document"),
+)
 
 
 def seed_demo_citizen(db: Session) -> None:
@@ -53,6 +58,7 @@ def seed_demo_citizen(db: Session) -> None:
     if existing_user is not None:
         sync_citizen_display_data(db, existing_user)
         seed_demo_marksheet(db, existing_user)
+        seed_demo_farmer_documents(db, existing_user)
         db.commit()
         return
 
@@ -96,6 +102,7 @@ def seed_demo_citizen(db: Session) -> None:
     db.add(profile)
     db.flush()
     marksheet = seed_demo_marksheet(db, user)
+    seed_demo_farmer_documents(db, user)
     user.education_records.append(
         Education(
             level=EducationLevel.TWELFTH,
@@ -155,6 +162,34 @@ def seed_demo_marksheet(db: Session, user: User) -> Document:
     document.is_imported = True
     db.flush()
     return document
+
+
+def seed_demo_farmer_documents(db: Session, user: User) -> None:
+    """Add a small, synthetic farmer/cooperative document set for the demo profile."""
+    source_path = SEED_FILES_DIR / SEED_GENERIC_DOCUMENT_FILENAME
+    if not source_path.is_file():
+        raise RuntimeError(f"Missing demo seed asset: {source_path}")
+    upload_dir = Path(settings.upload_dir)
+    upload_dir.mkdir(parents=True, exist_ok=True)
+    for document_type, name in SEEDED_FARMER_DOCUMENTS:
+        document = db.scalar(select(Document).where(Document.user_id == user.id, Document.name == name))
+        if document is None:
+            stored_filename = f"{uuid4()}{source_path.suffix}"
+            document = Document(user_id=user.id, name=name)
+            db.add(document)
+        else:
+            stored_filename = document.stored_filename or f"{uuid4()}{source_path.suffix}"
+        copyfile(source_path, upload_dir / stored_filename)
+        document.display_name = name
+        document.document_type = document_type
+        document.source = DocumentSource.PROFILE_UPLOAD
+        document.original_filename = SEED_GENERIC_DOCUMENT_FILENAME
+        document.stored_filename = stored_filename
+        document.storage_key = stored_filename
+        document.mime_type = "application/pdf"
+        document.size_bytes = source_path.stat().st_size
+        document.is_imported = True
+    db.flush()
 
 
 def seed_demo_services(db: Session) -> None:
@@ -308,6 +343,13 @@ def seed_extended_demo_services(db: Session) -> None:
         ("STATE_MERIT_SCHOLARSHIP_001", "State Merit Scholarship", "State Education Department", "Merit-based financial support for students.", ServiceType.SCHOLARSHIP, "Education & Scholarships", 0, exam_profile, (("course", "Current Course", ServiceFieldType.TEXT, None), ("institution", "Institution", ServiceFieldType.TEXT, None)), (("MARKSHEET", "Marksheet"),)),
         ("HIGHER_EDUCATION_SCHOLARSHIP_001", "Higher Education Scholarship", "Higher Education Department", "Support for students pursuing higher education.", ServiceType.SCHOLARSHIP, "Education & Scholarships", 0, exam_profile, (("course", "Current Course", ServiceFieldType.TEXT, None), ("institution", "Institution", ServiceFieldType.TEXT, None)), (("INCOME_CERTIFICATE", "Income Certificate"), ("MARKSHEET", "Marksheet"))),
         ("PM_KISAN_001", "PM-KISAN", "Demo Agriculture Services", "Farmer income-support scheme application demo.", ServiceType.SCHEME, "Government Schemes", 0, ["full_name", "address"], (("farmer_declaration", "Farmer Declaration", ServiceFieldType.CHECKBOX, None),), (("IDENTITY_DOCUMENT", "Identity Document"), ("OTHER", "Land or Supporting Document"))),
+        ("PMFBY_CROP_INSURANCE_001", "PMFBY Crop Insurance", "Demo Crop Insurance Desk", "Prototype assistance for crop insurance information and crop-loss reporting.", ServiceType.SCHEME, "Crop Insurance", 0, ["full_name", "address"], (("crop_type", "Crop Type", ServiceFieldType.TEXT, None), ("season", "Crop Season", ServiceFieldType.SELECT, ["Kharif", "Rabi"])), (("IDENTITY_DOCUMENT", "Identity Document"), ("OTHER", "Land or Crop Supporting Document"))),
+        ("KISAN_CREDIT_CARD_001", "Kisan Credit Card Assistance", "Demo Agricultural Credit Desk", "Prototype guidance and application assistance for agricultural credit needs.", ServiceType.SCHEME, "Agricultural & Financial Assistance", 0, ["full_name", "address"], (("credit_requirement", "Credit Requirement", ServiceFieldType.TEXTAREA, None),), (("IDENTITY_DOCUMENT", "Identity Document"), ("OTHER", "Land or Income Supporting Document"))),
+        ("PACS_MEMBERSHIP_001", "PACS Membership", "Demo Primary Agricultural Credit Society", "Prototype application for membership in a Primary Agricultural Credit Society (PACS).", ServiceType.OTHER, "Cooperative & PACS Services", 0, ["full_name", "address"], (("membership_purpose", "Membership Purpose", ServiceFieldType.TEXTAREA, None),), (("IDENTITY_DOCUMENT", "Identity Document"), ("OTHER", "Address or Land Supporting Document"))),
+        ("COOPERATIVE_SERVICES_001", "Cooperative Member Services", "Demo Cooperative Services Desk", "Prototype request for cooperative member support and society services.", ServiceType.OTHER, "Cooperative & PACS Services", 0, ["full_name", "address"], (("service_request", "Service Request", ServiceFieldType.TEXTAREA, None),), (("IDENTITY_DOCUMENT", "Identity Document"),)),
+        ("AGRICULTURAL_CREDIT_ASSISTANCE_001", "Agricultural Credit Assistance", "Demo Agricultural Finance Desk", "Prototype request for guidance on agricultural finance and repayment planning.", ServiceType.OTHER, "Agricultural & Financial Assistance", 0, ["full_name", "address"], (("assistance_needed", "Assistance Needed", ServiceFieldType.TEXTAREA, None),), (("IDENTITY_DOCUMENT", "Identity Document"),)),
+        ("FARMER_COOPERATIVE_GRIEVANCE_001", "Farmer / Cooperative Grievance", "Demo Grievance Redressal Desk", "Prototype grievance intake for farmer and cooperative service concerns.", ServiceType.OTHER, "Grievance Redressal", 0, ["full_name", "address"], (("grievance_details", "Grievance Details", ServiceFieldType.TEXTAREA, None),), (("IDENTITY_DOCUMENT", "Identity Document"), ("OTHER", "Supporting Document"))),
+        ("COOPERATIVE_LEGAL_GUIDANCE_001", "Cooperative & Legal Guidance", "Demo Cooperative Guidance Desk", "Prototype request for general cooperative governance and by-law guidance; not legal advice.", ServiceType.OTHER, "Legal & Cooperative Guidance", 0, ["full_name", "address"], (("guidance_topic", "Guidance Topic", ServiceFieldType.TEXTAREA, None),), (("IDENTITY_DOCUMENT", "Identity Document"),)),
         ("AYUSHMAN_BHARAT_001", "Ayushman Bharat", "Demo Health Benefits Services", "Health-benefit enrollment application demo.", ServiceType.SCHEME, "Government Schemes", 0, identity_profile, (("household_size", "Household Size", ServiceFieldType.NUMBER, None),), (("IDENTITY_DOCUMENT", "Identity Document"),)),
         ("PMAY_001", "PMAY", "Demo Housing Services", "Housing assistance scheme application demo.", ServiceType.SCHEME, "Government Schemes", 0, ["full_name", "address"], (("housing_need", "Housing Need", ServiceFieldType.TEXTAREA, None),), (("IDENTITY_DOCUMENT", "Identity Document"),)),
         ("E_SHRAM_001", "e-Shram Registration", "Demo Labour Services", "Worker registration for social-security schemes demo.", ServiceType.SCHEME, "Government Schemes", 0, ["full_name", "date_of_birth", "address"], (("occupation", "Occupation", ServiceFieldType.TEXT, None),), (("IDENTITY_DOCUMENT", "Identity Document"),)),
@@ -346,13 +388,11 @@ EXAMINATION_DEADLINES = {
 }
 
 CURATED_CENTRAL_SERVICE_IDS = frozenset({
-    "PAN_CARD_001", "PASSPORT_001", "VOTER_ID_001", "AYUSHMAN_BHARAT_001", "PM_KISAN_001",
-    "PMAY_001", "E_SHRAM_001", "NATIONAL_SCHOLARSHIP_001", "UPSC_CSE_001", "JEE_MAIN_001", "NEET_UG_001",
+    "PM_KISAN_001", "PMFBY_CROP_INSURANCE_001", "KISAN_CREDIT_CARD_001", "PACS_MEMBERSHIP_001",
+    "COOPERATIVE_SERVICES_001", "AGRICULTURAL_CREDIT_ASSISTANCE_001", "FARMER_COOPERATIVE_GRIEVANCE_001",
+    "COOPERATIVE_LEGAL_GUIDANCE_001",
 })
-CURATED_STATE_SERVICE_KEYS = frozenset({
-    "CASTE_CERTIFICATE", "INCOME_CERTIFICATE", "DOMICILE_CERTIFICATE", "DRIVING_LICENCE",
-    "STATE_RECRUITMENT_EXAM", "STATE_MERIT_SCHOLARSHIP",
-})
+CURATED_STATE_SERVICE_KEYS = frozenset()
 
 
 def seed_state_services(db: Session) -> None:
@@ -419,17 +459,14 @@ def sync_exam_deadlines(db: Session) -> None:
 def curate_public_catalog(db: Session) -> None:
     """Keep the citizen catalog small while retaining legacy records for applications/history."""
     service_copy = {
-        "PAN_CARD_001": ("PAN Card", "Income Tax Department / CBDT", "National tax identity and financial KYC service.", "PAN_CARD"),
-        "PASSPORT_001": ("Passport Services", "Ministry of External Affairs", "Citizenship travel document and consular verification service.", "PASSPORT"),
-        "VOTER_ID_001": ("Voter ID (EPIC)", "Election Commission of India", "Electoral registration and electoral roll services.", "VOTER_ID"),
-        "AYUSHMAN_BHARAT_001": ("Ayushman Bharat (PM-JAY)", "National Health Authority / Ministry of Health and Family Welfare", "Government health coverage and health assurance service.", "AYUSHMAN_BHARAT"),
-        "PM_KISAN_001": ("PM-KISAN", "Ministry of Agriculture & Farmers Welfare", "Income support for eligible agricultural households.", "PM_KISAN"),
-        "PMAY_001": ("PMAY (Housing Scheme)", "Central Housing and Rural Development Authority", "Housing welfare and housing assistance service.", "PMAY"),
-        "E_SHRAM_001": ("e-Shram Registration", "Ministry of Labour & Employment", "Registration and social-security support for unorganised workers.", "E_SHRAM"),
-        "NATIONAL_SCHOLARSHIP_001": ("National Scholarship", "National Scholarship Portal / Line Ministries", "Central scholarship discovery and application support.", "NATIONAL_SCHOLARSHIP"),
-        "UPSC_CSE_001": ("UPSC Civil Services Examination", "Union Public Service Commission", "Civil Services Examination workflow demo application.", "UPSC_CSE"),
-        "JEE_MAIN_001": ("JEE Main", "National Testing Agency", "National Entrance Exams — engineering entrance examination.", "NATIONAL_ENTRANCE_EXAMS"),
-        "NEET_UG_001": ("NEET UG", "National Testing Agency", "National Entrance Exams — medical entrance examination.", "NATIONAL_ENTRANCE_EXAMS"),
+        "PM_KISAN_001": ("PM-KISAN", "Demo Farmer Support Desk", "Prototype assistance for PM-KISAN information and eligibility guidance.", "PM_KISAN"),
+        "PMFBY_CROP_INSURANCE_001": ("PMFBY Crop Insurance", "Demo Crop Insurance Desk", "Prototype assistance for crop insurance information and crop-loss reporting.", "PMFBY_CROP_INSURANCE"),
+        "KISAN_CREDIT_CARD_001": ("Kisan Credit Card Assistance", "Demo Agricultural Credit Desk", "Prototype guidance and application assistance for agricultural credit needs.", "KISAN_CREDIT_CARD"),
+        "PACS_MEMBERSHIP_001": ("PACS Membership", "Demo Primary Agricultural Credit Society", "Prototype application for membership in a Primary Agricultural Credit Society (PACS).", "PACS_MEMBERSHIP"),
+        "COOPERATIVE_SERVICES_001": ("Cooperative Member Services", "Demo Cooperative Services Desk", "Prototype request for cooperative member support and society services.", "COOPERATIVE_SERVICES"),
+        "AGRICULTURAL_CREDIT_ASSISTANCE_001": ("Agricultural Credit Assistance", "Demo Agricultural Finance Desk", "Prototype request for guidance on agricultural finance and repayment planning.", "AGRICULTURAL_CREDIT_ASSISTANCE"),
+        "FARMER_COOPERATIVE_GRIEVANCE_001": ("Farmer / Cooperative Grievance", "Demo Grievance Redressal Desk", "Prototype grievance intake for farmer and cooperative service concerns.", "FARMER_COOPERATIVE_GRIEVANCE"),
+        "COOPERATIVE_LEGAL_GUIDANCE_001": ("Cooperative & Legal Guidance", "Demo Cooperative Guidance Desk", "Prototype request for general cooperative governance and by-law guidance; not legal advice.", "COOPERATIVE_LEGAL_GUIDANCE"),
     }
     for service in db.scalars(select(Service)).all():
         is_curated_central = service.id in CURATED_CENTRAL_SERVICE_IDS
@@ -503,6 +540,7 @@ def sync_demo_service_options(db: Session) -> None:
 
 def sync_citizen_display_data(db: Session, user: User) -> None:
     if user.profile is not None:
+        user.profile.full_name = "Rahul Kumar"
         user.profile.father_name = "Arun Kumar"
         user.profile.mother_name = "Sunita Kumar"
         user.profile.email = "rahul.kumar@example.com"
