@@ -12,6 +12,7 @@ const stateServiceCopy: Partial<Record<Language, Record<string, { name: string; 
     DRIVING_LICENCE: { name: "ड्राइविंग लाइसेंस आवेदन", description: "चयनित राज्य के नागरिकों के लिए कृत्रिम डेमो सेवा।", authority: "सरकारी प्राधिकरण" },
     STATE_RECRUITMENT_EXAM: { name: "राज्य भर्ती परीक्षा", description: "चयनित राज्य के नागरिकों के लिए कृत्रिम डेमो सेवा।", authority: "सरकारी प्राधिकरण" },
     STATE_MERIT_SCHOLARSHIP: { name: "राज्य मेधा छात्रवृत्ति", description: "चयनित राज्य के नागरिकों के लिए कृत्रिम डेमो सेवा।", authority: "सरकारी प्राधिकरण" },
+    AGRICULTURE_ASSISTANCE: { name: "कृषि सहायता", description: "कृषि सहायता के लिए स्पष्ट रूप से लेबल किया गया सामान्य डेमो सेवा अनुरोध।", authority: "डेमो कृषि सहायता केंद्र" },
   },
   mr: {
     INCOME_CERTIFICATE: { name: "उत्पन्न प्रमाणपत्र", description: "निवडलेल्या राज्यातील नागरिकांसाठी कृत्रिम नमुना सेवा.", authority: "सरकारी प्राधिकरण" },
@@ -20,6 +21,7 @@ const stateServiceCopy: Partial<Record<Language, Record<string, { name: string; 
     DRIVING_LICENCE: { name: "वाहनचालक परवाना अर्ज", description: "निवडलेल्या राज्यातील नागरिकांसाठी कृत्रिम नमुना सेवा.", authority: "सरकारी प्राधिकरण" },
     STATE_RECRUITMENT_EXAM: { name: "राज्य भरती परीक्षा", description: "निवडलेल्या राज्यातील नागरिकांसाठी कृत्रिम नमुना सेवा.", authority: "सरकारी प्राधिकरण" },
     STATE_MERIT_SCHOLARSHIP: { name: "राज्य गुणवत्ता शिष्यवृत्ती", description: "निवडलेल्या राज्यातील नागरिकांसाठी कृत्रिम नमुना सेवा.", authority: "सरकारी प्राधिकरण" },
+    AGRICULTURE_ASSISTANCE: { name: "कृषी सहाय्य", description: "कृषी सहाय्यासाठी स्पष्टपणे लेबल केलेला सामान्य नमुना सेवा विनंती.", authority: "नमुना कृषी सहाय्य केंद्र" },
   },
 };
 

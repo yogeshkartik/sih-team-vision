@@ -357,7 +357,7 @@ CURATED_CENTRAL_SERVICE_IDS = frozenset({
     "COOPERATIVE_SERVICES_001", "AGRICULTURAL_CREDIT_ASSISTANCE_001", "FARMER_COOPERATIVE_GRIEVANCE_001",
     "COOPERATIVE_LEGAL_GUIDANCE_001",
 })
-CURATED_STATE_SERVICE_KEYS = frozenset()
+CURATED_STATE_SERVICE_KEYS = frozenset({"AGRICULTURE_ASSISTANCE"})
 
 
 def seed_state_services(db: Session) -> None:
@@ -377,6 +377,19 @@ def seed_state_services(db: Session) -> None:
             ("STATE_RECRUITMENT_EXAM", state_exam_names[code], ServiceType.RECRUITMENT, "Examinations", 100, ["full_name", "date_of_birth", "address", "education"], [("exam_city", "Preferred Exam City", ServiceFieldType.TEXT, None)], [("PHOTOGRAPH", "Photograph"), ("SIGNATURE", "Signature"), ("DEGREE_CERTIFICATE", "Degree Certificate")]),
             ("STATE_MERIT_SCHOLARSHIP", f"{state_name} State Merit Scholarship", ServiceType.SCHOLARSHIP, "Education & Scholarships", 0, ["full_name", "date_of_birth", "address", "education"], [("course", "Current Course", ServiceFieldType.TEXT, None), ("institution", "Institution", ServiceFieldType.TEXT, None)], [("MARKSHEET", "Marksheet")]),
         ]
+        if code in {"KA", "BR", "MH"}:
+            definitions.append(
+                (
+                    "AGRICULTURE_ASSISTANCE",
+                    f"{state_name} Agriculture Assistance",
+                    ServiceType.SCHEME,
+                    "Government Schemes",
+                    0,
+                    ["full_name", "address"],
+                    [("assistance_request", "Assistance Request", ServiceFieldType.TEXTAREA, None)],
+                    [("IDENTITY_DOCUMENT", "Identity Document"), ("OTHER", "Land or Supporting Document")],
+                )
+            )
         for service_key, name, service_type, category, fee, profile_fields, fields, documents in definitions:
             service_id = f"{code}_{service_key}_001"
             service = existing.get(service_id)
