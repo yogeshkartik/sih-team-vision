@@ -21,7 +21,7 @@ export default function Home() {
       <LogoutNotice />
       <main className="mx-auto max-w-5xl px-4 py-10 sm:px-6 sm:py-16 lg:py-20">
         <motion.header {...entrance(0)} className="flex items-center gap-3 font-semibold">
-          <span className="grid size-9 place-items-center rounded-lg bg-primary text-primary-foreground shadow-sm">UG</span>
+          <span className="grid size-9 place-items-center rounded-lg bg-primary text-primary-foreground shadow-sm">SA</span>
           {t("appName")}
         </motion.header>
 
