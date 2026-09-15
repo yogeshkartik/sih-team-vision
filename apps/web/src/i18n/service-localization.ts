@@ -40,7 +40,14 @@ const hindiServices: Record<string, ServiceCopy> = {
   NATIONAL_SCHOLARSHIP_001: { name: "राष्ट्रीय छात्रवृत्ति", department: "शिक्षा सहायता विभाग", description: "पात्र विद्यार्थियों के लिए वित्तीय सहायता।" },
   STATE_MERIT_SCHOLARSHIP_001: { name: "राज्य मेधा छात्रवृत्ति", department: "राज्य शिक्षा विभाग", description: "विद्यार्थियों के लिए योग्यता-आधारित वित्तीय सहायता।" },
   HIGHER_EDUCATION_SCHOLARSHIP_001: { name: "उच्च शिक्षा छात्रवृत्ति", department: "उच्च शिक्षा विभाग", description: "उच्च शिक्षा प्राप्त कर रहे विद्यार्थियों के लिए सहायता।" },
-  PM_KISAN_001: { name: "पीएम-किसान", department: "डेमो कृषि सेवाएँ", description: "किसान आय-सहायता योजना आवेदन डेमो।" },
+  PM_KISAN_001: { name: "पीएम-किसान", department: "डेमो किसान सहायता केंद्र", description: "पीएम-किसान जानकारी और पात्रता मार्गदर्शन के लिए प्रोटोटाइप सहायता।" },
+  PMFBY_CROP_INSURANCE_001: { name: "पीएमएफबीवाई फसल बीमा", department: "डेमो फसल बीमा सहायता केंद्र", description: "फसल बीमा जानकारी और फसल-हानि रिपोर्टिंग के लिए प्रोटोटाइप सहायता।" },
+  KISAN_CREDIT_CARD_001: { name: "किसान क्रेडिट कार्ड सहायता", department: "डेमो कृषि ऋण सहायता केंद्र", description: "कृषि ऋण आवश्यकताओं के लिए प्रोटोटाइप मार्गदर्शन और आवेदन सहायता।" },
+  PACS_MEMBERSHIP_001: { name: "पैक्स सदस्यता", department: "डेमो प्राथमिक कृषि ऋण समिति", description: "प्राथमिक कृषि ऋण समिति (पैक्स) की सदस्यता के लिए प्रोटोटाइप आवेदन।" },
+  COOPERATIVE_SERVICES_001: { name: "सहकारी सदस्य सेवाएँ", department: "डेमो सहकारी सेवा केंद्र", description: "सहकारी सदस्य सहायता और समिति सेवाओं के लिए प्रोटोटाइप अनुरोध।" },
+  AGRICULTURAL_CREDIT_ASSISTANCE_001: { name: "कृषि ऋण सहायता", department: "डेमो कृषि वित्त सहायता केंद्र", description: "कृषि वित्त और पुनर्भुगतान योजना पर मार्गदर्शन के लिए प्रोटोटाइप अनुरोध।" },
+  FARMER_COOPERATIVE_GRIEVANCE_001: { name: "किसान / सहकारी शिकायत", department: "डेमो शिकायत निवारण केंद्र", description: "किसान और सहकारी सेवा संबंधी शिकायतों के लिए प्रोटोटाइप आवेदन।" },
+  COOPERATIVE_LEGAL_GUIDANCE_001: { name: "सहकारी एवं कानूनी मार्गदर्शन", department: "डेमो सहकारी मार्गदर्शन केंद्र", description: "सामान्य सहकारी शासन और उपनियम मार्गदर्शन के लिए प्रोटोटाइप अनुरोध; यह कानूनी सलाह नहीं है।" },
   AYUSHMAN_BHARAT_001: { name: "आयुष्मान भारत", department: "डेमो स्वास्थ्य लाभ सेवाएँ", description: "स्वास्थ्य-लाभ नामांकन आवेदन डेमो।" },
   PMAY_001: { name: "पीएमएवाई", department: "डेमो आवास सेवाएँ", description: "आवास सहायता योजना आवेदन डेमो।" },
   E_SHRAM_001: { name: "ई-श्रम पंजीकरण", department: "डेमो श्रम सेवाएँ", description: "सामाजिक सुरक्षा योजनाओं के लिए श्रमिक पंजीकरण डेमो।" },
@@ -80,6 +87,11 @@ const hindiCategories: Record<string, string> = {
   "Identity & Licences": "पहचान और लाइसेंस",
   "Education & Scholarships": "शिक्षा और छात्रवृत्तियाँ",
   "Government Schemes": "सरकारी योजनाएँ",
+  "Crop Insurance": "फसल बीमा",
+  "Cooperative & PACS Services": "सहकारी और पैक्स सेवाएँ",
+  "Agricultural & Financial Assistance": "कृषि और वित्तीय सहायता",
+  "Grievance Redressal": "शिकायत निवारण",
+  "Legal & Cooperative Guidance": "कानूनी और सहकारी मार्गदर्शन",
   "Certificates": "प्रमाण पत्र"
 };
 
