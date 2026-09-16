@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import { Award, Car, FileText, GraduationCap, HeartPulse, Landmark, UserRound } from "lucide-react";
+import { CreditCard, Handshake, Landmark, MessageSquareWarning, ShieldCheck, UserRound, UsersRound, Wheat } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { useCitizenPreferences, type Language } from "@/components/providers/citizen-preferences";
 import { localizeServiceOrbitName } from "@/src/i18n/service-localization";
@@ -12,9 +12,9 @@ type Service = { id: string; label: string; icon: LucideIcon };
 type Node = { slot: number; ring: Ring; angle: number };
 
 const services: Service[][] = [
-  [{ id: "JEE_MAIN_001", label: "JEE Main", icon: GraduationCap }, { id: "PASSPORT_001", label: "Passport", icon: FileText }, { id: "DRIVING_LICENCE_001", label: "Driving Licence", icon: Car }, { id: "PM_KISAN_001", label: "PM-KISAN", icon: Landmark }, { id: "INCOME_CERTIFICATE_001", label: "Income Certificate", icon: FileText }, { id: "NATIONAL_SCHOLARSHIP_001", label: "Scholarship", icon: Award }, { id: "AYUSHMAN_BHARAT_001", label: "Ayushman Bharat", icon: HeartPulse }],
-  [{ id: "NEET_UG_001", label: "NEET UG", icon: GraduationCap }, { id: "PAN_CARD_001", label: "PAN Card", icon: FileText }, { id: "VOTER_ID_001", label: "Voter ID", icon: FileText }, { id: "PMAY_001", label: "PMAY", icon: Landmark }, { id: "CASTE_CERTIFICATE_001", label: "Caste Certificate", icon: FileText }, { id: "UPSC_CSE_001", label: "UPSC CSE", icon: Award }, { id: "E_SHRAM_001", label: "e-Shram", icon: HeartPulse }],
-  [{ id: "CUET_UG_001", label: "CUET UG", icon: GraduationCap }, { id: "DOMICILE_CERTIFICATE_001", label: "Domicile Certificate", icon: FileText }, { id: "DRIVING_LICENCE_001", label: "Driving Licence", icon: Car }, { id: "PM_KISAN_001", label: "PM-KISAN", icon: Landmark }, { id: "INCOME_CERTIFICATE_001", label: "Income Certificate", icon: FileText }, { id: "SSC_CGL_001", label: "SSC CGL", icon: Award }, { id: "AYUSHMAN_BHARAT_001", label: "Ayushman Bharat", icon: HeartPulse }],
+  [{ id: "PM_KISAN_001", label: "PM-KISAN", icon: Wheat }, { id: "PMFBY_CROP_INSURANCE_001", label: "PMFBY", icon: ShieldCheck }, { id: "KISAN_CREDIT_CARD_001", label: "Kisan Credit Card", icon: CreditCard }, { id: "PACS_MEMBERSHIP_001", label: "PACS Membership", icon: UsersRound }, { id: "AGRICULTURAL_CREDIT_ASSISTANCE_001", label: "Agricultural Credit", icon: Landmark }, { id: "COOPERATIVE_SERVICES_001", label: "Cooperative Services", icon: Handshake }, { id: "FARMER_COOPERATIVE_GRIEVANCE_001", label: "Grievance Assistance", icon: MessageSquareWarning }],
+  [{ id: "PACS_MEMBERSHIP_001", label: "PACS Membership", icon: UsersRound }, { id: "COOPERATIVE_SERVICES_001", label: "Cooperative Services", icon: Handshake }, { id: "FARMER_COOPERATIVE_GRIEVANCE_001", label: "Grievance Assistance", icon: MessageSquareWarning }, { id: "PM_KISAN_001", label: "PM-KISAN", icon: Wheat }, { id: "PMFBY_CROP_INSURANCE_001", label: "PMFBY", icon: ShieldCheck }, { id: "KISAN_CREDIT_CARD_001", label: "Kisan Credit Card", icon: CreditCard }, { id: "AGRICULTURAL_CREDIT_ASSISTANCE_001", label: "Agricultural Credit", icon: Landmark }],
+  [{ id: "AGRICULTURAL_CREDIT_ASSISTANCE_001", label: "Agricultural Credit", icon: Landmark }, { id: "KISAN_CREDIT_CARD_001", label: "Kisan Credit Card", icon: CreditCard }, { id: "PMFBY_CROP_INSURANCE_001", label: "PMFBY", icon: ShieldCheck }, { id: "PM_KISAN_001", label: "PM-KISAN", icon: Wheat }, { id: "FARMER_COOPERATIVE_GRIEVANCE_001", label: "Grievance Assistance", icon: MessageSquareWarning }, { id: "COOPERATIVE_SERVICES_001", label: "Cooperative Services", icon: Handshake }, { id: "PACS_MEMBERSHIP_001", label: "PACS Membership", icon: UsersRound }],
 ];
 
 const desktopNodes: Node[] = [
