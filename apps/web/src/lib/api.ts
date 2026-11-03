@@ -27,7 +27,40 @@ import type {
   SubmitChatApplicationResponse,
 } from "@/src/types";
 
-const apiBaseUrl = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000";
+/**
+ * Resolves a full or relative URL for API requests.
+ *
+ * In Vercel Services:
+ * - Server functions/SSR use the internal service binding (`process.env.API_URL`).
+ * - Client-side code in browsers defaults to same-origin relative paths (e.g. `/api/...`),
+ *   which Vercel routes to the `api` service via top-level rewrites.
+ * - `process.env.NEXT_PUBLIC_API_URL` overrides the client base URL if explicitly provided.
+ * - Falls back to `http://localhost:8000` for standalone local server execution.
+ */
+export function resolveApiUrl(path: string): string {
+  const base =
+    typeof window === "undefined" && process.env.API_URL
+      ? process.env.API_URL
+      : (process.env.NEXT_PUBLIC_API_URL || (typeof window === "undefined" ? "http://localhost:8000" : ""));
+
+  if (!base) return path;
+  const baseUrl = base.endsWith("/") ? base : `${base}/`;
+  const relativePath = path.replace(/^\/+/, "");
+  return new URL(relativePath, baseUrl).toString();
+}
+
+export function getApiBaseUrl(): string {
+  if (typeof window === "undefined" && process.env.API_URL) {
+    return process.env.API_URL.replace(/\/+$/, "");
+  }
+  if (process.env.NEXT_PUBLIC_API_URL) {
+    return process.env.NEXT_PUBLIC_API_URL.replace(/\/+$/, "");
+  }
+  if (typeof window !== "undefined") {
+    return "";
+  }
+  return "http://localhost:8000";
+}
 
 export type ApiErrorDetail = {
   code?: string;
@@ -49,7 +82,8 @@ export class ApiError extends Error {
 }
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
-  const response = await fetch(`${apiBaseUrl}${path}`, {
+  const url = resolveApiUrl(path);
+  const response = await fetch(url, {
     ...init,
     headers: { Accept: "application/json", ...init?.headers },
     cache: "no-store",
@@ -88,7 +122,8 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
 }
 
 async function download(path: string): Promise<{ blob: Blob; filename: string }> {
-  const response = await fetch(`${apiBaseUrl}${path}`, { headers: { Accept: "application/pdf" }, cache: "no-store" });
+  const url = resolveApiUrl(path);
+  const response = await fetch(url, { headers: { Accept: "application/pdf" }, cache: "no-store" });
   if (!response.ok) {
     let message = "Could not download application PDF.";
     try {

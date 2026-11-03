@@ -5,7 +5,7 @@ import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Camera, CheckCircle2, CircleAlert, UserRound, X } from "lucide-react";
 import { z } from "zod";
-import { api } from "@/src/lib/api";
+import { api, resolveApiUrl } from "@/src/lib/api";
 import { notifyProfilePhotoChanged } from "@/src/lib/profile-photo";
 import type { Address, CitizenProfile, Document } from "@/src/types";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -28,7 +28,6 @@ import { ErrorState, LoadingState } from "@/components/ui/data-state";
 import { useCitizenPreferences } from "@/components/providers/citizen-preferences";
 import { localizeProfileField } from "@/src/i18n/service-localization";
 
-const apiBaseUrl = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000";
 const states = [
   "Andhra Pradesh",
   "Bihar",
@@ -146,7 +145,7 @@ function ProfilePicture({
   const src =
     preview ||
     (photo
-      ? `${apiBaseUrl}/api/profile/documents/${photo.id}/file?v=${encodeURIComponent(photo.updated_at)}`
+      ? resolveApiUrl(`/api/profile/documents/${photo.id}/file?v=${encodeURIComponent(photo.updated_at)}`)
       : undefined);
   return (
     <Avatar className={`${size} bg-muted ring-2 ring-background`}>

@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { CheckCircle2, CircleAlert, Download, FileBadge2, FileText, Landmark, Plus, Trash2, Upload, X } from "lucide-react";
-import { api } from "@/src/lib/api";
+import { api, resolveApiUrl } from "@/src/lib/api";
 import { notifyProfilePhotoChanged } from "@/src/lib/profile-photo";
 import type { Document, DocumentCategory, MockDigiLockerDocument } from "@/src/types";
 import { Button } from "@/components/ui/button";
@@ -17,7 +17,6 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { useCitizenPreferences } from "@/components/providers/citizen-preferences";
 import { localizeDocumentType } from "@/src/i18n/service-localization";
 
-const apiBaseUrl = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000";
 const supportedMimeTypes = ["application/pdf", "image/jpeg", "image/png", "image/webp"];
 const maximumFileSize = 5 * 1024 * 1024;
 
@@ -191,7 +190,7 @@ export function DocumentsPage() {
                         </div>
                         <div className="flex shrink-0 items-center gap-1">
                           <a
-                            href={`${apiBaseUrl}/api/profile/documents/${document.id}/download`}
+                            href={resolveApiUrl(`/api/profile/documents/${document.id}/download`)}
                             download
                             className="inline-flex size-8 items-center justify-center rounded-lg text-primary hover:bg-blue-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                             aria-label={t("downloadNamed", { name: document.display_name || document.name })}
@@ -238,7 +237,7 @@ export function DocumentsPage() {
                     </div>
                     <div className="flex shrink-0 items-center gap-1">
                       <a
-                        href={`${apiBaseUrl}/api/digilocker/documents/${document.id}/download`}
+                        href={resolveApiUrl(`/api/digilocker/documents/${document.id}/download`)}
                         download
                         className="inline-flex size-8 items-center justify-center rounded-lg text-emerald-700 hover:bg-emerald-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                         aria-label={t("downloadNamed", { name: document.name })}

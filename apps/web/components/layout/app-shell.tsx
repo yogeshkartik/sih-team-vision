@@ -18,13 +18,11 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { useCitizenAuth } from "@/components/providers/citizen-auth";
-import { api } from "@/src/lib/api";
+import { api, resolveApiUrl } from "@/src/lib/api";
 import { profilePhotoChangedEvent } from "@/src/lib/profile-photo";
 import type { CitizenProfile, Document } from "@/src/types";
 import { useCitizenPreferences } from "@/components/providers/citizen-preferences";
 import { CitizenAssistant } from "@/components/chat/citizen-assistant";
-
-const apiBaseUrl = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000";
 
 export function AppShell({ children }: { children: ReactNode }) {
   const router = useRouter();
@@ -70,7 +68,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   const name = profile?.full_name ?? "Rahul Kumar";
   const email = profile?.email ?? "rahul.kumar@example.com";
   const photoUrl = profilePhoto
-    ? `${apiBaseUrl}/api/profile/documents/${profilePhoto.id}/file?v=${encodeURIComponent(profilePhoto.updated_at)}`
+    ? resolveApiUrl(`/api/profile/documents/${profilePhoto.id}/file?v=${encodeURIComponent(profilePhoto.updated_at)}`)
     : undefined;
 
   return (
